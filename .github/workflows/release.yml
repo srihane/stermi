@@ -1,0 +1,38 @@
+name: Release Stermi
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: stermi-release
+
+jobs:
+  installers:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/build.yml
+
+  draft:
+    needs: installers
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v6
+        with:
+          pattern: Stermi-*
+          merge-multiple: true
+          path: installers
+      - name: Prepare release draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(jq -er .version src-tauri/tauri.conf.json)
+          test -f "installers/Stermi_${version}_x64-setup.exe"
+          test -f "installers/Stermi-${version}-universal.pkg"
+          gh release create "v$version" installers/*.exe installers/*.pkg \
+            --target "$GITHUB_SHA" --draft --title "Stermi $version" --generate-notes

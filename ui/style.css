@@ -41,3 +41,16 @@ input{padding:7px;background:#101217}
 footer{height:28px;font-size:12px;color:#99a5b9;gap:14px;border-top:1px solid var(--line)}
 footer svg{width:14px}
 [hidden]{display:none!important}
+#servers{color:var(--mint)}
+#ssh{width:510px;max-height:90vh;background:#191c23;color:inherit;border:1px solid #394150;border-radius:14px;padding:20px;box-shadow:0 12px 50px #0008}
+#ssh::backdrop{background:#05070abc}
+#dismiss{font-size:21px}
+#saved{max-height:32vh;overflow:auto}
+#saved>div,#editor>div{display:flex;align-items:center;gap:6px}
+#saved button:first-child{display:block;flex:1;min-width:0;text-align:left;color:var(--mint);overflow-wrap:anywhere}
+#editor{position:static;display:grid;grid-template-columns:1fr 1fr;padding:16px;gap:14px;margin-top:12px}
+#editor input{display:block;width:100%;margin-top:5px;padding:10px}
+#editor h2,#editor small,#editor div{grid-column:span 2}
+#editor small{font:12px system-ui;color:#b1bbcb}
+#editor div{justify-content:flex-end}
+#editor button[type=submit]{background:var(--mint);color:#101217;font-weight:600}

@@ -3,8 +3,9 @@ import {Terminal} from '@xterm/xterm'
 import {FitAddon} from '@xterm/addon-fit'
 import {SearchAddon} from '@xterm/addon-search'
 import '@xterm/xterm/css/xterm.css'
-import {createIcons,SquareTerminal,Plus,FolderOpen,Columns2,Search,PanelRight,GitBranch,RefreshCw,ArrowDown,X,Folder} from 'lucide'
-createIcons({icons:{SquareTerminal,Plus,FolderOpen,Columns2,Search,PanelRight,GitBranch,RefreshCw,ArrowDown,X,Folder}})
+import {createIcons,Server,SquareTerminal,Plus,FolderOpen,Columns2,Search,PanelRight,GitBranch,RefreshCw,ArrowDown,X,Folder} from 'lucide'
+import {setupServers} from './servers.js'
+createIcons({icons:{Server,SquareTerminal,Plus,FolderOpen,Columns2,Search,PanelRight,GitBranch,RefreshCw,ArrowDown,X,Folder}})
 const $=s=>document.querySelector(s)
 function el(tag,parent,text='',cls=''){
  const e=document.createElement(tag)
@@ -18,13 +19,17 @@ const tabs=[], select=$('select'), repo=$('#repo')
 const active=()=>current?.active
 function footer(){
  const p=active()
- $('#path').textContent=p.cwd
+ $('#path').textContent=p.server?.host||p.cwd
  $('#size').textContent=p.term.cols+' × '+p.term.rows
  $('#shell').textContent=p.dead?'Session terminée':p.name
 }
 async function refresh(){
  if(!active()||$('aside').hidden)return
  const token=++request
+ if(active().server){
+  repo.textContent='Session SSH · Git distant disponible en ligne de commande.'
+  return
+ }
  const cwd=active().cwd
  try{
   const {branch,files,commits}=await invoke('status',{cwd})
@@ -84,14 +89,14 @@ function close(p){
   }
  }else if(active()===p)focus(t.panes[0])
 }
-async function create(cwd=active()?.cwd||home,split=false){
- const profile=select.selectedIndex,name=profiles[profile][0]
+async function create(cwd=active()?.cwd||home,split=false,server=null){
+ const profile=select.selectedIndex,name=server?'SSH · '+server.label:profiles[profile][0]
  let tab=current
  if(!split||!tab){
   tab={panes:[],page:el('section',$('article')),button:el('button',$('nav'))}
   tabs.push(tab)
-  el('span',tab.button,cwd.split(/[\\/]/).filter(Boolean).pop()||name)
-  tab.button.title=cwd
+  el('span',tab.button,server?.label||cwd.split(/[\\/]/).filter(Boolean).pop()||name)
+  tab.button.title=server?.host||cwd
   tab.button.onclick=()=>focus(tab.active)
   el('em',tab.button,'×').onclick=e=>{e.stopPropagation();for(const p of [...tab.panes])close(p)}
   tab.button.scrollIntoView({block:'nearest'})
@@ -107,7 +112,7 @@ async function create(cwd=active()?.cwd||home,split=false){
  term.loadAddon(fit)
  term.loadAddon(search)
  term.open(host)
- const p={term,box,id,name,cwd,tab,search}
+ const p={term,box,id,name,cwd,tab,search,server}
  tab.panes.push(p)
  x.onclick=()=>close(p)
  box.onmousedown=()=>{if(active()!==p)focus(p)}
@@ -141,7 +146,7 @@ async function create(cwd=active()?.cwd||home,split=false){
   }
  }
  try{
-  await invoke('open_session',{id,profile,cwd,cols:term.cols,rows:term.rows,output})
+  await invoke('open_session',{id,profile,server,cwd,cols:term.cols,rows:term.rows,output})
   if(p.closed)return invoke('close_session',{id})
   p.ready=true
   if(!p.dead)await invoke('resize',{id,cols:term.cols,rows:term.rows})
@@ -156,6 +161,7 @@ $('#find').onclick=()=>{$('form').hidden=false;$('input').focus()}
 $('#hide').onclick=()=>{$('form').hidden=true;active().term.focus()}
 $('form').onsubmit=e=>{e.preventDefault();active().search.findNext($('input').value)}
 window.addEventListener('keydown',e=>{
+ if($('#ssh').open)return
  if(e.key==='Escape'&&!$('form').hidden)$('#hide').click()
  if(!active()||!(e.metaKey||e.ctrlKey&&e.shiftKey))return
  const fn={t:()=>create(),d:()=>create(undefined,true),w:()=>close(active()),f:()=>$('#find').click()}[e.key.toLowerCase()]
@@ -164,6 +170,10 @@ window.addEventListener('keydown',e=>{
 async function init(){
  ;[profiles,home]=await Promise.all([invoke('profiles'),invoke('home')])
  for(const [name] of profiles)el('option',select,name)
+ select.value=profiles.some(([name])=>name===localStorage.shell)?localStorage.shell:profiles[0][0]
+ select.onchange=()=>{localStorage.shell=select.value}
+ if(await invoke("smoke_mode"))select.selectedIndex=0
+ setupServers(server=>create(home,false,server))
  await create()
  setInterval(()=>{if(document.hasFocus())refresh()},5000)
 }
@@ -194,4 +204,3 @@ async function smoke(){
  }
  await invoke('finish_smoke',{ok:false})
 }
-

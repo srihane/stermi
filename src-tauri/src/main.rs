@@ -75,16 +75,40 @@ async fn folder() -> Option<PathBuf> {
         .map(|p| p.path().into())
 }
 
-#[tauri::command]
-async fn open_session(
-    id: u32,
-    profile: usize,
-    cwd: PathBuf,
-    cols: u16,
-    rows: u16,
-    output: Channel<Vec<u8>>,
-    sessions: State<'_, Sessions>,
-) -> Result<(), String> {
+#[derive(serde::Deserialize)]
+struct Server {
+    host: String,
+    user: String,
+    port: Option<u16>,
+}
+
+impl Server {
+    fn command(&self) -> Result<CommandBuilder, String> {
+        let valid = |c: char| c.is_ascii_alphanumeric() || "._-".contains(c);
+        if self.host.is_empty()
+            || self.host.starts_with('-')
+            || !(self.host.chars().all(valid) || self.host.parse::<std::net::Ipv6Addr>().is_ok())
+            || self.user.starts_with('-')
+            || !self.user.chars().all(valid)
+            || self.port == Some(0)
+        {
+            return Err("Adresse, utilisateur ou port SSH invalide".into());
+        }
+        let mut cmd = CommandBuilder::new("ssh");
+        if let Some(port) = self.port {
+            cmd.arg("-p");
+            cmd.arg(port.to_string());
+        }
+        if !self.user.is_empty() {
+            cmd.arg("-l");
+            cmd.arg(&self.user);
+        }
+        cmd.arg(&self.host);
+        Ok(cmd)
+    }
+}
+
+fn local_shell(profile: usize) -> Result<CommandBuilder, String> {
     let (name, path) = profiles().get(profile).cloned().ok_or("Profil inconnu")?;
     let mut cmd = CommandBuilder::new(path);
     match name.as_str() {
@@ -93,6 +117,24 @@ async fn open_session(
         "bash" | "zsh" => cmd.arg("-l"),
         _ => (),
     }
+    Ok(cmd)
+}
+
+#[tauri::command]
+async fn open_session(
+    id: u32,
+    profile: usize,
+    server: Option<Server>,
+    cwd: PathBuf,
+    cols: u16,
+    rows: u16,
+    output: Channel<Vec<u8>>,
+    sessions: State<'_, Sessions>,
+) -> Result<(), String> {
+    let mut cmd = match server {
+        Some(server) => server.command()?,
+        None => local_shell(profile)?,
+    };
     cmd.cwd(cwd);
     cmd.env("TERM", "xterm-256color");
     cmd.env("COLORTERM", "truecolor");
@@ -183,6 +225,25 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn ssh_destinations() {
+        for (host, valid) in [
+            ("web-prod", true),
+            ("::1", true),
+            ("example.org", true),
+            ("-V", false),
+            ("host arg", false),
+            ("a;b", false),
+            ("", false),
+        ] {
+            let server = Server {
+                host: host.into(),
+                user: "sam".into(),
+                port: Some(2222),
+            };
+            assert_eq!(server.command().is_ok(), valid);
+        }
+    }
     #[test]
     fn interactive_shell() {
         let pair = native_pty_system().openpty(size(90, 25)).unwrap();
