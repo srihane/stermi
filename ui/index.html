@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Stermi</title><link rel="stylesheet" href="./style.css"></head>
+<body>
+<header><strong><i data-lucide="square-terminal"></i>Stermi</strong>
+<nav></nav><button id="plus" title="Nouvel onglet · Ctrl ⇧ T"><i data-lucide="plus"></i></button>
+<select title="Shell des nouvelles sessions"></select>
+<div class="space"></div>
+<button id="folder" title="Ouvrir un dossier dans un onglet"><i data-lucide="folder-open"></i></button>
+<button id="split" title="Diviser le terminal · Ctrl ⇧ D"><i data-lucide="columns-2"></i></button>
+<button id="find" title="Rechercher · Ctrl ⇧ F"><i data-lucide="search"></i></button>
+<button id="panel" title="Panneau Git"><i data-lucide="panel-right"></i></button></header>
+<main><article></article>
+<aside>
+<h2><i data-lucide="git-branch"></i>Dépôt Git<button id="refresh" title="Actualiser"><i data-lucide="refresh-cw"></i></button></h2>
+<div id="repo"></div>
+<button id="choose"><i data-lucide="folder-open"></i>Ouvrir un dossier</button>
+</aside>
+<form hidden><input placeholder="Rechercher dans le terminal"><button title="Suivant"><i data-lucide="arrow-down"></i></button><button type="button" id="hide" title="Fermer"><i data-lucide="x"></i></button></form>
+</main>
+<footer><i data-lucide="folder"></i><span id="path"></span><div class="space"></div><span id="size"></span> UTF-8 <b id="shell"></b></footer>
+<script type="module" src="./app.js"></script></body></html>

@@ -1,0 +1,18 @@
+[package]
+name = "stermi"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.93"
+
+[build-dependencies]
+tauri-build = "2"
+
+[dependencies]
+tauri = "2"
+portable-pty = "0.9"
+serde = { version = "1", features = ["derive"] }
+rfd = "0.15"
+dirs = "6"
+
+[profile.dev]
+debug = 0
