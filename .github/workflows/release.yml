@@ -2,6 +2,12 @@ name: Release Stermi
 
 on:
   workflow_dispatch:
+    inputs:
+      mac_runner:
+        description: Machine de compilation macOS (Intel en cas de saturation ARM)
+        type: choice
+        default: macos-latest
+        options: [macos-latest, macos-15-intel]
 
 permissions:
   contents: read
@@ -12,6 +18,8 @@ jobs:
   installers:
     if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/build.yml
+    with:
+      mac_runner: ${{ inputs.mac_runner }}
 
   draft:
     needs: installers
@@ -27,6 +35,25 @@ jobs:
           pattern: Stermi-*
           merge-multiple: true
           path: installers
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - name: Sign updates when configured
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          if [[ -n "$TAURI_SIGNING_PRIVATE_KEY" ]]; then
+            version=$(jq -er .version src-tauri/tauri.conf.json)
+            for file in installers/*.exe installers/*.app.tar.gz installers/*.pkg; do
+              node_modules/.bin/tauri signer sign --app-version "$version" "$file"
+            done
+            node scripts/manifest.mjs
+          else
+            echo "::warning::No update signing key configured. Creating an installers-only draft."
+            mv installers/*.app.tar.gz "$RUNNER_TEMP/"
+          fi
       - name: Prepare release draft
         env:
           GH_TOKEN: ${{ github.token }}
@@ -34,5 +61,5 @@ jobs:
           version=$(jq -er .version src-tauri/tauri.conf.json)
           test -f "installers/Stermi_${version}_x64-setup.exe"
           test -f "installers/Stermi-${version}-universal.pkg"
-          gh release create "v$version" installers/*.exe installers/*.pkg \
+          gh release create "v$version" installers/* \
             --target "$GITHUB_SHA" --draft --title "Stermi $version" --generate-notes

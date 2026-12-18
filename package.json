@@ -1,9 +1,10 @@
 {
-  "name":"stermi","version":"0.1.0","private":true,"type":"module",
+  "name":"stermi","version":"0.2.1","private":true,"type":"module",
   "scripts":{
     "build":"vite build ui --outDir ../dist --emptyOutDir",
     "start":"npm run build && cargo run --manifest-path src-tauri/Cargo.toml",
-    "test":"npm run build && cargo test --manifest-path src-tauri/Cargo.toml",
+    "test":"node --test scripts/updates.test.mjs && npm run build && cargo test --manifest-path src-tauri/Cargo.toml",
+    "sign:updates":"node scripts/sign-updates.mjs",
     "package":"tauri build"
   },
   "dependencies":{

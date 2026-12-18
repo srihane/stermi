@@ -5,3 +5,5 @@ target/
 .DS_Store
 Stermi.exe
 src-tauri/gen/
+installers/
+*.key

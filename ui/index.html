@@ -1,35 +1,95 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><title>Stermi</title><link rel="stylesheet" href="./style.css"></head>
-<body>
-<header><strong><i data-lucide="square-terminal"></i>Stermi</strong>
-<nav></nav><button id="plus" title="Nouvel onglet · Ctrl ⇧ T"><i data-lucide="plus"></i></button>
-<select title="Shell des nouvelles sessions"></select>
-<div class="space"></div>
-<button id="servers" title="Serveurs SSH"><i data-lucide="server"></i>SSH</button>
-<button id="folder" title="Ouvrir un dossier dans un onglet"><i data-lucide="folder-open"></i></button>
-<button id="split" title="Diviser le terminal · Ctrl ⇧ D"><i data-lucide="columns-2"></i></button>
-<button id="find" title="Rechercher · Ctrl ⇧ F"><i data-lucide="search"></i></button>
-<button id="panel" title="Panneau Git"><i data-lucide="panel-right"></i></button></header>
-<main><article></article>
-<aside>
-<h2><i data-lucide="git-branch"></i>Dépôt Git<button id="refresh" title="Actualiser"><i data-lucide="refresh-cw"></i></button></h2>
-<div id="repo"></div>
-<button id="choose"><i data-lucide="folder-open"></i>Ouvrir un dossier</button>
-</aside>
-<form hidden><input placeholder="Rechercher dans le terminal"><button title="Suivant"><i data-lucide="arrow-down"></i></button><button type="button" id="hide" title="Fermer"><i data-lucide="x"></i></button></form>
-</main>
-<dialog id="ssh">
-<h2>Serveurs SSH<button id="dismiss" title="Fermer">×</button></h2>
-<div id="saved"></div>
-<form id="editor">
-<h2 id="heading">Ajouter un serveur</h2>
-<label>Nom<input name="label" placeholder="Production" required maxlength="60"></label>
-<label>Hôte ou alias OpenSSH<input name="host" placeholder="serveur.exemple.fr" required></label>
-<label>Utilisateur<input name="user" placeholder="Par défaut"></label>
-<label>Port<input name="port" type="number" min="1" max="65535" placeholder="Config SSH ou 22"></label>
-<small>Les identifiants sont demandés dans le terminal. Aucun mot de passe enregistré.</small>
-<div><button type="reset">Annuler</button><button type="submit">Enregistrer</button></div>
-</form>
-</dialog>
-<footer><i data-lucide="folder"></i><span id="path"></span><div class="space"></div><span id="size"></span> UTF-8 <b id="shell"></b></footer>
-<script type="module" src="./app.js"></script></body></html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Stermi</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <strong><i data-lucide="square-terminal"></i>Stermi</strong>
+      <nav></nav>
+      <button id="plus" title="Nouvel onglet · Ctrl ⇧ T"><i data-lucide="plus"></i></button>
+      <select title="Shell des nouvelles sessions"></select>
+      <div class="space"></div>
+      <button id="servers" title="Serveurs SSH"><i data-lucide="server"></i>SSH</button>
+      <button id="folder" title="Ouvrir un dossier dans un onglet">
+        <i data-lucide="folder-open"></i>
+      </button>
+      <button id="split" title="Diviser le terminal · Ctrl ⇧ D"><i data-lucide="columns-2"></i></button>
+      <button id="find" title="Rechercher · Ctrl ⇧ F"><i data-lucide="search"></i></button>
+      <button id="panel" title="Panneau Git"><i data-lucide="panel-right"></i></button>
+    </header>
+    <main>
+      <div id="rail">
+        <button id="spaces" title="Espaces de travail"><i data-lucide="panels-top-left"></i></button>
+        <button id="commands" title="Commandes et historique · Ctrl Maj P">
+          <i data-lucide="command"></i>
+        </button>
+        <button id="accounts" title="Comptes GitHub et GitLab" aria-label="GitHub et GitLab">
+          <i data-lucide="user-round"></i>
+        </button>
+        <div class="space"></div>
+        <button id="settings" title="Préférences"><i data-lucide="settings"></i></button>
+      </div>
+      <article></article>
+      <aside>
+        <h2>
+          <i data-lucide="git-branch"></i>Dépôt Git<button id="refresh" title="Actualiser">
+            <i data-lucide="refresh-cw"></i>
+          </button>
+        </h2>
+        <div id="repo"></div>
+        <button id="clone">Cloner un dépôt</button>
+        <button id="choose"><i data-lucide="folder-open"></i>Ouvrir un dossier</button>
+      </aside>
+      <form hidden>
+        <input placeholder="Rechercher dans le terminal" /><button title="Suivant">
+          <i data-lucide="arrow-down"></i></button
+        ><button type="button" id="hide" title="Fermer"><i data-lucide="x"></i></button>
+      </form>
+    </main>
+    <dialog id="ssh">
+      <h2>Serveurs SSH<button id="dismiss" title="Fermer">×</button></h2>
+      <div id="saved"></div>
+      <form id="editor">
+        <h2 id="heading">Ajouter un serveur</h2>
+        <label>Nom<input name="label" placeholder="Production" required maxlength="60" /></label>
+        <label
+          >Hôte ou alias OpenSSH<input name="host" placeholder="serveur.exemple.fr" required
+        /></label>
+        <label>Utilisateur<input name="user" placeholder="Par défaut" /></label>
+        <label
+          >Port<input name="port" type="number" min="1" max="65535" placeholder="Config SSH ou 22"
+        /></label>
+        <label>Groupe<input name="group" maxlength="40" placeholder="Équipe ou projet" /></label>
+        <label
+          >Environnement<select name="environment">
+            <option>Standard</option>
+            <option>Développement</option>
+            <option>Préproduction</option>
+            <option>Production</option>
+          </select></label
+        >
+        <small>Les identifiants sont demandés dans le terminal. Aucun mot de passe enregistré.</small>
+        <output id="testResult" role="status"></output>
+        <div>
+          <button type="button" id="testServer">Tester la connexion</button
+          ><button type="button" id="tryServer">Ouvrir sans enregistrer</button
+          ><button type="submit">Enregistrer</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="sheet">
+      <h2><span></span><button aria-label="Fermer">×</button></h2>
+      <div id="content"></div>
+    </dialog>
+    <div id="context" hidden></div>
+    <footer>
+      <i data-lucide="folder"></i><span id="path"></span>
+      <div class="space"></div>
+      <button hidden id="upgrade" aria-live="polite"></button><span id="size"></span> UTF-8 <b id="shell"></b>
+    </footer>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

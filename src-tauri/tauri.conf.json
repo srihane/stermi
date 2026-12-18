@@ -1,7 +1,8 @@
 {
   "productName": "Stermi",
-  "version": "0.1.0",
+  "version": "0.2.1",
   "identifier": "dev.stermi.desktop",
+  "plugins":{"updater":{"pubkey":"dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDk5NzlCODdGNUYxQTNBNDgKUldSSU9ocGZmN2g1bVdxWlNRN0k1cFRPVGRRMWxtU1hkanc0N0hkeThGQUtkbE85UVltbFBRenAK","requireSignedVersion":true,"endpoints":["https://github.com/srihane/stermi/releases/latest/download/latest.json"]}},
   "build": {"frontendDist":"../dist","beforeBuildCommand":"npm run build"},
   "app": {
     "windows":[{"title":"Stermi","width":1180,"height":740,"minWidth":760,"minHeight":460,"backgroundColor":"#101217"}],

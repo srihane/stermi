@@ -2,10 +2,20 @@ name: Build Stermi
 
 on:
   workflow_dispatch:
+    inputs:
+      mac_runner:
+        description: Machine de compilation macOS (Intel en cas de saturation ARM)
+        type: choice
+        default: macos-latest
+        options: [macos-latest, macos-15-intel]
   workflow_call:
+    inputs:
+      mac_runner:
+        type: string
+        default: macos-latest
   push:
     branches: [main]
-    paths: ['.github/workflows/build.yml']
+    paths: ['.github/workflows/*.yml', 'ui/**', 'src-tauri/**', 'package*.json']
 
 permissions:
   contents: read
@@ -25,7 +35,7 @@ jobs:
             bundle: nsis
             file: nsis/*.exe
           - name: macOS-universal
-            runner: macos-latest
+            runner: ${{ inputs.mac_runner == 'macos-15-intel' && 'macos-15-intel' || 'macos-latest' }}
             target: universal-apple-darwin
             bundle: app
             file: macos/*.pkg
@@ -45,6 +55,7 @@ jobs:
         if: runner.os == 'macOS'
         run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
       - run: npm ci
+      - run: npm test
       - name: Build with Tauri
         run: npm run package -- --target ${{ matrix.target }} --bundles ${{ matrix.bundle }}
       - name: Create macOS installer
@@ -56,10 +67,18 @@ jobs:
           lipo "Stermi.app/Contents/MacOS/$binary" -verify_arch arm64 x86_64
           codesign --force --sign - Stermi.app
           codesign --verify --strict Stermi.app
+          tar -czf "Stermi-${version}.app.tar.gz" Stermi.app
           package="Stermi-${version}-universal.pkg"
           productbuild --component Stermi.app /Applications "$package"
           pkgutil --expand-full "$package" "$RUNNER_TEMP/expanded"
           find "$RUNNER_TEMP/expanded" -type f | grep -F "Stermi.app/Contents/MacOS/$binary"
+      - uses: actions/upload-artifact@v7
+        if: runner.os == 'macOS'
+        with:
+          name: Stermi-updater-macOS
+          path: src-tauri/target/universal-apple-darwin/release/bundle/macos/*.app.tar.gz
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-artifact@v7
         with:
           name: Stermi-${{ matrix.name }}

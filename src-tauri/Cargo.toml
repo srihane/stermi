@@ -1,18 +1,22 @@
 [package]
 name = "stermi"
-version = "0.1.0"
+version = "0.2.1"
 edition = "2021"
 rust-version = "1.93"
 
 [build-dependencies]
-tauri-build = "2"
+tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = "2"
+tauri = { version = "2", features = [] }
 portable-pty = "0.9"
 serde = { version = "1", features = ["derive"] }
 rfd = "0.15"
 dirs = "6"
+serde_json = "1"
+tauri-plugin-updater = "2"
+tauri-plugin-window-state = "=2.4.1"
+wait-timeout = "0.2"
 
 [profile.dev]
 debug = 0
