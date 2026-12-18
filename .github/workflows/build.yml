@@ -53,7 +53,7 @@ jobs:
         run: |
           version=$(plutil -extract CFBundleShortVersionString raw Stermi.app/Contents/Info.plist)
           binary=$(plutil -extract CFBundleExecutable raw Stermi.app/Contents/Info.plist)
-          lipo -verify_arch arm64 x86_64 "Stermi.app/Contents/MacOS/$binary"
+          lipo "Stermi.app/Contents/MacOS/$binary" -verify_arch arm64 x86_64
           codesign --force --sign - Stermi.app
           codesign --verify --strict Stermi.app
           package="Stermi-${version}-universal.pkg"
